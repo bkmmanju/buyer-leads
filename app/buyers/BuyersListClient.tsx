@@ -48,17 +48,43 @@ export default function BuyersListClient({
   });
   const [error, setError] = useState<string | null>(null);
 
+  // ✅ dropdown filter state
+  const [filtersState, setFiltersState] = useState({
+    city: "",
+    propertyType: "",
+    status: "",
+    timeline: "",
+  });
+
   useEffect(() => {
     setBuyers(initialItems);
   }, [initialItems]);
 
-  // Filter buyers based on search term
+  // ✅ Apply search + dropdown filters
   const filteredBuyers = buyers.filter((buyer) => {
     const term = searchTerm.toLowerCase();
-    return (
+
+    const matchesSearch =
       buyer.fullName.toLowerCase().includes(term) ||
       buyer.phone.toLowerCase().includes(term) ||
-      (buyer.email?.toLowerCase().includes(term) ?? false)
+      (buyer.email?.toLowerCase().includes(term) ?? false);
+
+    const matchesCity =
+      !filtersState.city || buyer.city === filtersState.city;
+    const matchesProperty =
+      !filtersState.propertyType ||
+      buyer.propertyType === filtersState.propertyType;
+    const matchesStatus =
+      !filtersState.status || buyer.status === filtersState.status;
+    const matchesTimeline =
+      !filtersState.timeline || buyer.timeline === filtersState.timeline;
+
+    return (
+      matchesSearch &&
+      matchesCity &&
+      matchesProperty &&
+      matchesStatus &&
+      matchesTimeline
     );
   });
 
@@ -73,8 +99,12 @@ export default function BuyersListClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
-          budgetMin: formData.budgetMin ? Number(formData.budgetMin) : undefined,
-          budgetMax: formData.budgetMax ? Number(formData.budgetMax) : undefined,
+          budgetMin: formData.budgetMin
+            ? Number(formData.budgetMin)
+            : undefined,
+          budgetMax: formData.budgetMax
+            ? Number(formData.budgetMax)
+            : undefined,
         }),
       });
 
@@ -104,7 +134,6 @@ export default function BuyersListClient({
 
   return (
     <div className="p-6">
-     
       {/* Search Buyers */}
       <input
         type="text"
@@ -113,28 +142,71 @@ export default function BuyersListClient({
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
-      <select className="border rounded px-3 py-2">
-          <option>All cities</option>
-          <option>Chandigarh</option>
-          <option>Mohali</option>
-          <option>Zirakpur</option>
+
+      {/* ✅ Filters */}
+      <div className="flex flex-wrap gap-2 mb-4">
+        <select
+          className="border rounded px-3 py-2 flex-1 min-w-[150px]"
+          value={filtersState.city}
+          onChange={(e) =>
+            setFiltersState({ ...filtersState, city: e.target.value })
+          }
+        >
+          <option value="">All cities</option>
+          <option value="Chandigarh">Chandigarh</option>
+          <option value="Mohali">Mohali</option>
+          <option value="Zirakpur">Zirakpur</option>
         </select>
-        <select className="border rounded px-3 py-2">
-          <option>All property types</option>
-          <option>Apartment</option>
-          <option>Villa</option>
-          <option>Plot</option>
+
+        <select
+          className="border rounded px-3 py-2 flex-1 min-w-[150px]"
+          value={filtersState.propertyType}
+          onChange={(e) =>
+            setFiltersState({
+              ...filtersState,
+              propertyType: e.target.value,
+            })
+          }
+        >
+          <option value="">All property types</option>
+          <option value="Apartment">Apartment</option>
+          <option value="Villa">Villa</option>
+          <option value="Plot">Plot</option>
+          <option value="Office">Office</option>
+            <option value="Retail">Retail</option>
         </select>
-        <select className="border rounded px-3 py-2">
-          <option>All statuses</option>
-          <option>Exploring</option>
-          <option>Interested</option>
+
+        <select
+          className="border rounded px-3 py-2 flex-1 min-w-[150px]"
+          value={filtersState.status}
+          onChange={(e) =>
+            setFiltersState({ ...filtersState, status: e.target.value })
+          }
+        >
+          <option value="">All statuses</option>
+          <option value="Exploring">Exploring</option>
+          <option value="Interested">Interested</option>
+          <option value="Qualified">Qualified</option>
+          <option value="Negotiation">Negotiation</option>
+          <option value="Visited">Visited</option>
+          <option value="Dropped">Dropped</option>
+          <option value="Contacted">Contacted</option>
         </select>
-        <select className="border rounded px-3 py-2">
-          <option>All timelines</option>
-          <option>New</option>
-          <option>Within 1 month</option>
+
+        <select
+          className="border rounded px-3 py-2 flex-1 min-w-[150px]"
+          value={filtersState.timeline}
+          onChange={(e) =>
+            setFiltersState({ ...filtersState, timeline: e.target.value })
+          }
+        >
+          <option value="">All timelines</option>
+           <option value="0-3m">0-3m</option>
+            <option value="3-6m">3-6m</option>
+            <option value=">6m">&gt;6m</option>
+            <option value="Exploring">Exploring</option>
         </select>
+      </div>
 
       {/* Buyers Table */}
       <div className="overflow-x-auto">
@@ -145,41 +217,73 @@ export default function BuyersListClient({
               <th className="border border-black px-4 py-2 text-left">Phone</th>
               <th className="border border-black px-4 py-2 text-left">Email</th>
               <th className="border border-black px-4 py-2 text-left">City</th>
-              <th className="border border-black px-4 py-2 text-left">Property Type</th>
-              <th className="border border-black px-4 py-2 text-left">Budget</th>
-              <th className="border border-black px-4 py-2 text-left">Timeline</th>
-              <th className="border border-black px-4 py-2 text-left">Status</th>
-              <th className="border border-black px-4 py-2 text-left">Updated At</th>
-              <th className="border border-black px-4 py-2 text-left">Actions</th>
+              <th className="border border-black px-4 py-2 text-left">
+                Property Type
+              </th>
+              <th className="border border-black px-4 py-2 text-left">
+                Budget
+              </th>
+              <th className="border border-black px-4 py-2 text-left">
+                Timeline
+              </th>
+              <th className="border border-black px-4 py-2 text-left">
+                Status
+              </th>
+              <th className="border border-black px-4 py-2 text-left">
+                Updated At
+              </th>
+              <th className="border border-black px-4 py-2 text-left">
+                Actions
+              </th>
             </tr>
           </thead>
           <tbody className="bg-white">
             {filteredBuyers.length === 0 ? (
               <tr>
-                <td colSpan={10} className="border border-black px-4 py-2 text-center">
+                <td
+                  colSpan={10}
+                  className="border border-black px-4 py-2 text-center"
+                >
                   No buyers found
                 </td>
               </tr>
             ) : (
               filteredBuyers.map((buyer) => (
                 <tr key={buyer.id}>
-                  <td className="border border-black px-4 py-2">{buyer.fullName}</td>
-                  <td className="border border-black px-4 py-2">{buyer.phone}</td>
-                  <td className="border border-black px-4 py-2">{buyer.email ?? "-"}</td>
-                  <td className="border border-black px-4 py-2">{buyer.city}</td>
-                  <td className="border border-black px-4 py-2">{buyer.propertyType}</td>
+                  <td className="border border-black px-4 py-2">
+                    {buyer.fullName}
+                  </td>
+                  <td className="border border-black px-4 py-2">
+                    {buyer.phone}
+                  </td>
+                  <td className="border border-black px-4 py-2">
+                    {buyer.email ?? "-"}
+                  </td>
+                  <td className="border border-black px-4 py-2">
+                    {buyer.city}
+                  </td>
+                  <td className="border border-black px-4 py-2">
+                    {buyer.propertyType}
+                  </td>
                   <td className="border border-black px-4 py-2">
                     {buyer.budgetMin && buyer.budgetMax
                       ? `${buyer.budgetMin} - ${buyer.budgetMax}`
                       : "-"}
                   </td>
-                  <td className="border border-black px-4 py-2">{buyer.timeline}</td>
-                  <td className="border border-black px-4 py-2">{buyer.status}</td>
+                  <td className="border border-black px-4 py-2">
+                    {buyer.timeline}
+                  </td>
+                  <td className="border border-black px-4 py-2">
+                    {buyer.status}
+                  </td>
                   <td className="border border-black px-4 py-2">
                     {new Date(buyer.updatedAt).toLocaleString()}
                   </td>
                   <td className="border border-black px-4 py-2">
-                    <a href={`/buyers/${buyer.id}`} className="text-blue-600 hover:underline">
+                    <a
+                      href={`/buyers/${buyer.id}`}
+                      className="text-blue-600 hover:underline"
+                    >
                       View/Edit
                     </a>
                   </td>
